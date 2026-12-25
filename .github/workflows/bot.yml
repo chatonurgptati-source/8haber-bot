@@ -1,0 +1,32 @@
+name: 8haber
+on:
+  schedule:
+    - cron: '7,37 7-20 * * *'   # Türkiye saatiyle 10:07 - 23:37
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: 8haber
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          pip install -r requirements.txt
+          mkdir -p fonts
+          base=https://raw.githubusercontent.com/google/fonts/main/ofl
+          curl -fsSL -o fonts/Anton-Regular.ttf $base/anton/Anton-Regular.ttf
+          curl -fsSL -o fonts/Poppins-Medium.ttf $base/poppins/Poppins-Medium.ttf
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+      - run: python bot.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
